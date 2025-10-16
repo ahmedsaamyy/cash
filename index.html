@@ -1,0 +1,1303 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كاش مؤسسة الحرمين</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#27ae60">
+    <link rel="icon" type="image/jpeg" sizes="192x192" href="l.jpg">
+    <link rel="apple-touch-icon" sizes="192x192" href="l.jpg">
+
+    <!-- PDF Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="logo-container">
+            <img src="l.jpg" alt="Logo" class="app-logo">
+            <div class="loading-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connection Status -->
+    <div id="connectionStatus" class="connection-status">
+        <div class="status-content">
+            <span id="statusIcon">📶</span>
+            <span id="statusText">متصل</span>
+            <div id="syncProgress" class="sync-progress" style="display: none;">
+                <div class="sync-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الصفحة الرئيسية -->
+    <div id="homePage" class="page">
+        <!-- زر تثبيت التطبيق -->
+        <button id="installBtn" style="display: none;" class="install-button">
+            📲 تثبيت التطبيق
+        </button>
+
+        <header class="app-header">
+            <div class="header-content">
+                <img src="l.jpg" alt="Logo" class="header-logo">
+                <h1>🧾 كاش مؤسسة الحرمين</h1>
+            </div>
+        </header>
+
+        <div class="stats-container">
+            <div class="total-balance-card" onclick="showAllTransactions()">
+                <h3>💰 إجمالي الرصيد الحالي</h3>
+                <div class="amount" id="totalCurrentBalance">0 جنيه</div>
+            </div>
+
+            <div class="stat-card total" onclick="showMonthlyTransactions()">
+                <h3>📊 إجمالي التعاملات الشهرية</h3>
+                <div class="transactions-summary">
+                    <div class="summary-item">
+                        <span>📥 تم استلام: <span id="monthlyReceived">0 جنيه</span></span>
+                    </div>
+                    <div class="summary-item">
+                        <span>📤 تم تحويل: <span id="monthlySent">0 جنيه</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card" onclick="showDailyTransactions()">
+                    <h4>🗓 يومي</h4>
+                    <div class="daily-summary">
+                        <div class="summary-item-small">📥 استلام: <span id="dailyReceived">0</span></div>
+                        <div class="summary-item-small">📤 تحويل: <span id="dailySent">0</span></div>
+                    </div>
+                </div>
+                <div class="stat-card" onclick="showWeeklyTransactions()">
+                    <h4>📅 أسبوعي</h4>
+                    <div class="weekly-summary">
+                        <div class="summary-item-small">📥 استلام: <span id="weeklyReceived">0</span></div>
+                        <div class="summary-item-small">📤 تحويل: <span id="weeklySent">0</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accounts-container">
+            <div class="section-header">
+                <h2>الحسابات</h2>
+                <button class="add-btn" onclick="openAddAccountModal()">➕ إضافة رقم جديد</button>
+            </div>
+            <div id="accountsList" class="accounts-list">
+                <!-- سيتم إضافة الحسابات هنا ديناميكياً -->
+            </div>
+        </div>
+
+        <!-- Install App Button -->
+        <div class="install-container">
+            <button id="installBtn" class="install-btn" style="display: none;">
+                📱 تثبيت التطبيق
+            </button>
+        </div>
+    </div>
+
+    <!-- صفحة تفاصيل الرقم -->
+    <div id="detailsPage" class="page">
+        <header class="page-header">
+            <button class="back-btn" onclick="goBack()">🔙</button>
+            <h2 id="accountName">تفاصيل الحساب</h2>
+        </header>
+
+        <div class="account-summary">
+            <div class="summary-card">
+                <h3>🔢 إجمالي الشهر الحالي</h3>
+                <div class="summary-row">
+                    <span>المستلم: <span id="accountMonthlyReceived">0 جنيه</span></span>
+                    <span>المحول: <span id="accountMonthlySent">0 جنيه</span></span>
+                </div>
+            </div>
+            <div class="balance-card">
+                <h3>🔄 الرصيد الحالي</h3>
+                <div class="balance" id="currentBalance">0 جنيه</div>
+            </div>
+        </div>
+
+        <div class="transactions-container">
+            <h3>📄 سجل المعاملات</h3>
+            <div class="transactions-table">
+                <div class="table-header">
+                    <div>النوع</div>
+                    <div>من/إلى</div>
+                    <div>المبلغ</div>
+                    <div>التاريخ</div>
+                </div>
+                <div id="transactionsList" class="table-body">
+                    <!-- سيتم إضافة المعاملات هنا -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحة عرض جميع المعاملات -->
+    <div id="allTransactionsPage" class="page">
+        <header class="page-header">
+            <button class="back-btn" onclick="goBack()">🔙</button>
+            <h2>جميع المعاملات</h2>
+            <button class="pdf-btn" onclick="downloadPDF()">📄 تحميل PDF</button>
+        </header>
+
+        <div class="transactions-summary-card">
+            <div class="summary-stats">
+                <div class="stat-item">
+                    <span>📥 إجمالي الاستلام</span>
+                    <span id="allTotalReceived">0 جنيه</span>
+                </div>
+                <div class="stat-item">
+                    <span>📤 إجمالي التحويل</span>
+                    <span id="allTotalSent">0 جنيه</span>
+                </div>
+                <div class="stat-item">
+                    <span>💰 صافي الرصيد</span>
+                    <span id="allNetBalance">0 جنيه</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="transactions-container">
+            <div class="transactions-table">
+                <div class="table-header">
+                    <div>الحساب</div>
+                    <div>النوع</div>
+                    <div>من/إلى</div>
+                    <div>المبلغ</div>
+                    <div>التاريخ</div>
+                </div>
+                <div id="allTransactionsList" class="table-body">
+                    <!-- سيتم إضافة المعاملات هنا -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحة عرض المعاملات -->
+    <div id="transactionsViewPage" class="page">
+        <header class="page-header">
+            <button class="back-btn" onclick="goBack()">🔙</button>
+            <h2 id="transactionsViewTitle">المعاملات</h2>
+        </header>
+
+        <div class="transactions-summary-card">
+            <div class="summary-stats">
+                <div class="stat-item">
+                    <span>📥 إجمالي الاستلام</span>
+                    <span id="viewTotalReceived">0 جنيه</span>
+                </div>
+                <div class="stat-item">
+                    <span>📤 إجمالي التحويل</span>
+                    <span id="viewTotalSent">0 جنيه</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="transactions-container">
+            <div class="transactions-table">
+                <div class="table-header">
+                    <div>الحساب</div>
+                    <div>النوع</div>
+                    <div>المبلغ</div>
+                    <div>التاريخ</div>
+                </div>
+                <div id="transactionsViewList" class="table-body">
+                    <!-- سيتم إضافة المعاملات هنا -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة حساب جديد -->
+    <div id="addAccountModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة رقم جديد</h3>
+                <button class="close-btn" onclick="closeAddAccountModal()">✖</button>
+            </div>
+            <form id="addAccountForm">
+                <div class="form-group">
+                    <label>الاسم:</label>
+                    <input type="text" id="accountNameInput" required>
+                </div>
+                <div class="form-group">
+                    <label>الرقم:</label>
+                    <input type="text" id="accountNumberInput" required>
+                </div>
+                <div class="form-group">
+                    <label>الرصيد الابتدائي:</label>
+                    <input type="number" id="initialBalanceInput" step="0.01" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">إضافة</button>
+                    <button type="button" class="cancel-btn" onclick="closeAddAccountModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة معاملة -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="transactionModalTitle">إضافة معاملة</h3>
+                <button class="close-btn" onclick="closeTransactionModal()">✖</button>
+            </div>
+            <form id="transactionForm">
+                <div class="form-group">
+                    <label id="fromToLabel">من مين؟</label>
+                    <input type="text" id="fromToInput" required>
+                </div>
+                <div class="form-group">
+                    <label>المبلغ:</label>
+                    <input type="number" id="amountInput" step="0.01" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">إضافة</button>
+                    <button type="button" class="cancel-btn" onclick="closeTransactionModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>جاري التحميل...</p>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <span id="toastMessage"></span>
+        </div>
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCJ0szkihlKTqr7Ru_NTtyDDsrHqDIy27M",
+            authDomain: "cash-111b9.firebaseapp.com",
+            projectId: "cash-111b9",
+            storageBucket: "cash-111b9.appspot.com",
+            messagingSenderId: "269497075072",
+            appId: "1:269497075072:web:c199e0e1cfbb6172b76d65",
+            measurementId: "G-CRK8QR5G9R"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Global Variables
+        let currentAccountId = null;
+        let currentTransactionType = null;
+        let accounts = [];
+        let pageHistory = ['home'];
+        let allTransactions = [];
+        let isOnline = navigator.onLine;
+        let pendingOperations = [];
+
+        // Offline Support System
+        class OfflineManager {
+            constructor() {
+                this.localStorageKey = 'haramain_cash_data';
+                this.pendingKey = 'haramain_pending_operations';
+                this.lastSyncKey = 'haramain_last_sync';
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                window.addEventListener('online', () => {
+                    this.handleOnline();
+                });
+
+                window.addEventListener('offline', () => {
+                    this.handleOffline();
+                });
+
+                // Initial status
+                this.updateConnectionStatus();
+            }
+
+            handleOnline() {
+                isOnline = true;
+                this.updateConnectionStatus();
+                this.syncPendingOperations();
+                showToast('🌐 تم الاتصال بالإنترنت - جاري المزامنة...', 'success');
+            }
+
+            handleOffline() {
+                isOnline = false;
+                this.updateConnectionStatus();
+                showToast('📱 وضع عدم الاتصال - البيانات محفوظة محلياً', 'warning');
+            }
+
+            updateConnectionStatus() {
+                const statusElement = document.getElementById('connectionStatus');
+                const iconElement = document.getElementById('statusIcon');
+                const textElement = document.getElementById('statusText');
+
+                if (isOnline) {
+                    statusElement.className = 'connection-status online';
+                    iconElement.textContent = '📶';
+                    textElement.textContent = 'متصل';
+                } else {
+                    statusElement.className = 'connection-status offline';
+                    iconElement.textContent = '📱';
+                    textElement.textContent = 'غير متصل';
+                }
+            }
+
+            // حفظ البيانات محلياً
+            saveToLocal(data) {
+                try {
+                    const compressedData = this.compressData(data);
+                    localStorage.setItem(this.localStorageKey, JSON.stringify(compressedData));
+                    localStorage.setItem(this.lastSyncKey, new Date().toISOString());
+                } catch (error) {
+                    console.error('Error saving to local storage:', error);
+                }
+            }
+
+            // استرجاع البيانات المحلية
+            getFromLocal() {
+                try {
+                    const data = localStorage.getItem(this.localStorageKey);
+                    if (data) {
+                        const parsedData = JSON.parse(data);
+                        return this.decompressData(parsedData);
+                    }
+                } catch (error) {
+                    console.error('Error getting from local storage:', error);
+                }
+                return null;
+            }
+
+            // ضغط البيانات
+            compressData(data) {
+                // ضغط بسيط للبيانات
+                const compressed = {
+                    accounts: data.accounts?.map(acc => ({
+                        i: acc.id,
+                        n: acc.name,
+                        num: acc.number,
+                        b: acc.balance,
+                        c: acc.createdAt
+                    })) || [],
+                    transactions: data.transactions || {},
+                    timestamp: Date.now()
+                };
+                return compressed;
+            }
+
+            // إلغاء ضغط البيانات
+            decompressData(compressed) {
+                const decompressed = {
+                    accounts: compressed.accounts?.map(acc => ({
+                        id: acc.i,
+                        name: acc.n,
+                        number: acc.num,
+                        balance: acc.b,
+                        createdAt: acc.c
+                    })) || [],
+                    transactions: compressed.transactions || {},
+                    timestamp: compressed.timestamp
+                };
+                return decompressed;
+            }
+
+            // إضافة عملية معلقة
+            addPendingOperation(operation) {
+                try {
+                    const pending = JSON.parse(localStorage.getItem(this.pendingKey) || '[]');
+                    pending.push({
+                        ...operation,
+                        timestamp: Date.now(),
+                        id: Date.now().toString()
+                    });
+                    localStorage.setItem(this.pendingKey, JSON.stringify(pending));
+                } catch (error) {
+                    console.error('Error adding pending operation:', error);
+                }
+            }
+
+            // مزامنة العمليات المعلقة
+            async syncPendingOperations() {
+                try {
+                    const pending = JSON.parse(localStorage.getItem(this.pendingKey) || '[]');
+                    if (pending.length === 0) return;
+
+                    this.showSyncProgress(true);
+
+                    for (let i = 0; i < pending.length; i++) {
+                        const operation = pending[i];
+                        await this.executePendingOperation(operation);
+
+                        // تحديث شريط التقدم
+                        const progress = ((i + 1) / pending.length) * 100;
+                        this.updateSyncProgress(progress);
+                    }
+
+                    // مسح العمليات المعلقة
+                    localStorage.removeItem(this.pendingKey);
+                    this.showSyncProgress(false);
+
+                    showToast('✅ تم مزامنة جميع البيانات بنجاح', 'success');
+
+                    // إعادة تحميل البيانات
+                    loadAccounts();
+                    calculateStats();
+
+                } catch (error) {
+                    console.error('Error syncing pending operations:', error);
+                    showToast('❌ خطأ في المزامنة', 'error');
+                    this.showSyncProgress(false);
+                }
+            }
+
+            async executePendingOperation(operation) {
+                switch (operation.type) {
+                    case 'addAccount':
+                        await db.collection('accounts').add(operation.data);
+                        break;
+                    case 'addTransaction':
+                        await db.collection('accounts').doc(operation.accountId)
+                            .collection('transactions').add(operation.data);
+                        await db.collection('accounts').doc(operation.accountId)
+                            .update({ balance: operation.newBalance });
+                        break;
+                    case 'updateBalance':
+                        await db.collection('accounts').doc(operation.accountId)
+                            .update({ balance: operation.balance });
+                        break;
+                }
+            }
+
+            showSyncProgress(show) {
+                const progressElement = document.getElementById('syncProgress');
+                if (show) {
+                    progressElement.style.display = 'block';
+                } else {
+                    progressElement.style.display = 'none';
+                }
+            }
+
+            updateSyncProgress(percentage) {
+                const bar = document.querySelector('.sync-bar');
+                if (bar) {
+                    bar.style.width = percentage + '%';
+                }
+            }
+        }
+
+        // Initialize Offline Manager
+        const offlineManager = new OfflineManager();
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function () {
+            showLoadingScreen();
+            setTimeout(() => {
+                hideLoadingScreen();
+                showPage("homePage");
+                initializeApp();
+            }, 2000);
+
+            // Handle back button
+            window.addEventListener('popstate', function (e) {
+                handleBackButton();
+            });
+
+            // PWA Install
+            setupPWAInstall();
+        });
+
+        async function initializeApp() {
+            if (isOnline) {
+                // متصل - تحميل من Firebase
+                await loadAccounts();
+                await calculateStats();
+            } else {
+                // غير متصل - تحميل من التخزين المحلي
+                loadFromLocalStorage();
+            }
+        }
+
+        function loadFromLocalStorage() {
+            const localData = offlineManager.getFromLocal();
+            if (localData && localData.accounts) {
+                accounts = localData.accounts;
+                renderAccounts();
+                calculateStatsFromLocal(localData);
+                showToast('📱 تم تحميل البيانات من التخزين المحلي', 'info');
+            } else {
+                showToast('⚠️ لا توجد بيانات محلية متاحة', 'warning');
+            }
+        }
+
+        function calculateStatsFromLocal(localData) {
+            // حساب الإحصائيات من البيانات المحلية
+            let totalBalance = 0;
+            accounts.forEach(account => {
+                totalBalance += account.balance;
+            });
+            document.getElementById('totalCurrentBalance').textContent = `${totalBalance.toFixed(2)} جنيه`;
+
+            // يمكن إضافة المزيد من الحسابات هنا
+            document.getElementById('monthlyReceived').textContent = '0 جنيه';
+            document.getElementById('monthlySent').textContent = '0 جنيه';
+            document.getElementById('dailyReceived').textContent = '0 جنيه';
+            document.getElementById('dailySent').textContent = '0 جنيه';
+            document.getElementById('weeklyReceived').textContent = '0 جنيه';
+            document.getElementById('weeklySent').textContent = '0 جنيه';
+        }
+
+        // Loading Screen
+        function showLoadingScreen() {
+            document.getElementById('loadingScreen').style.display = 'flex';
+        }
+
+        function hideLoadingScreen() {
+            document.getElementById('loadingScreen').style.display = 'none';
+        }
+
+        // PWA Install Setup
+        let deferredPrompt;
+        function setupPWAInstall() {
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                document.getElementById('installBtn').style.display = 'block';
+            });
+
+            document.getElementById('installBtn').addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        document.getElementById('installBtn').style.display = 'none';
+                    }
+                    deferredPrompt = null;
+                }
+            });
+        }
+
+        // Account Management
+        async function loadAccounts() {
+            showLoading(true);
+            try {
+                if (isOnline) {
+                    const snapshot = await db.collection('accounts').get();
+                    accounts = [];
+                    snapshot.forEach(doc => {
+                        accounts.push({ id: doc.id, ...doc.data() });
+                    });
+
+                    // حفظ البيانات محلياً
+                    offlineManager.saveToLocal({ accounts });
+                } else {
+                    loadFromLocalStorage();
+                }
+                renderAccounts();
+            } catch (error) {
+                console.error('Error loading accounts:', error);
+                if (!isOnline) {
+                    loadFromLocalStorage();
+                } else {
+                    alert('خطأ في تحميل البيانات');
+                }
+            }
+            showLoading(false);
+        }
+
+        // حساب إجمالي الرصيد الحالي
+        function calculateTotalBalance() {
+            let totalBalance = 0;
+            accounts.forEach(account => {
+                totalBalance += account.balance;
+            });
+            document.getElementById('totalCurrentBalance').textContent = `${totalBalance.toFixed(2)} جنيه`;
+        }
+
+        // Statistics Calculation
+        async function calculateStats() {
+            try {
+                if (!isOnline) {
+                    calculateStatsFromLocal();
+                    return;
+                }
+
+                const now = new Date();
+                const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+                const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const startOfWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+                let monthlyReceived = 0, monthlySent = 0;
+                let dailyReceived = 0, dailySent = 0;
+                let weeklyReceived = 0, weeklySent = 0;
+
+                for (const account of accounts) {
+                    const transactionsSnapshot = await db.collection('accounts').doc(account.id).collection('transactions').get();
+
+                    transactionsSnapshot.forEach(doc => {
+                        const transaction = doc.data();
+                        const transactionDate = transaction.timestamp.toDate();
+                        const amount = transaction.amount;
+
+                        if (transactionDate >= startOfMonth) {
+                            if (transaction.type === 'receive') {
+                                monthlyReceived += amount;
+                            } else {
+                                monthlySent += amount;
+                            }
+                        }
+                        if (transactionDate >= startOfDay) {
+                            if (transaction.type === 'receive') {
+                                dailyReceived += amount;
+                            } else {
+                                dailySent += amount;
+                            }
+                        }
+                        if (transactionDate >= startOfWeek) {
+                            if (transaction.type === 'receive') {
+                                weeklyReceived += amount;
+                            } else {
+                                weeklySent += amount;
+                            }
+                        }
+                    });
+                }
+
+                document.getElementById('monthlyReceived').textContent = `${monthlyReceived.toFixed(2)} جنيه`;
+                document.getElementById('monthlySent').textContent = `${monthlySent.toFixed(2)} جنيه`;
+                document.getElementById('dailyReceived').textContent = `${dailyReceived.toFixed(2)} جنيه`;
+                document.getElementById('dailySent').textContent = `${dailySent.toFixed(2)} جنيه`;
+                document.getElementById('weeklyReceived').textContent = `${weeklyReceived.toFixed(2)} جنيه`;
+                document.getElementById('weeklySent').textContent = `${weeklySent.toFixed(2)} جنيه`;
+
+                calculateTotalBalance();
+            } catch (error) {
+                console.error('Error calculating stats:', error);
+            }
+        }
+
+        // Modal Management
+        function openAddAccountModal() {
+            document.getElementById('addAccountModal').style.display = 'flex';
+        }
+
+        function closeAddAccountModal() {
+            document.getElementById('addAccountModal').style.display = 'none';
+            document.getElementById('addAccountForm').reset();
+        }
+
+        function openTransactionModal(accountId, type) {
+            currentAccountId = accountId;
+            currentTransactionType = type;
+
+            const modal = document.getElementById('transactionModal');
+            const title = document.getElementById('transactionModalTitle');
+            const label = document.getElementById('fromToLabel');
+
+            if (type === 'receive') {
+                title.textContent = 'استلام مبلغ';
+                label.textContent = 'من مين؟';
+            } else {
+                title.textContent = 'تحويل مبلغ';
+                label.textContent = 'إلى مين؟';
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeTransactionModal() {
+            document.getElementById('transactionModal').style.display = 'none';
+            document.getElementById('transactionForm').reset();
+            currentAccountId = null;
+            currentTransactionType = null;
+        }
+
+        // Form Handlers
+        document.getElementById('addAccountForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById('accountNameInput').value;
+            const number = document.getElementById('accountNumberInput').value;
+            const balance = parseFloat(document.getElementById('initialBalanceInput').value);
+
+            const accountData = {
+                name: name,
+                number: number,
+                balance: balance,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            showLoading(true);
+            try {
+                if (isOnline) {
+                    await db.collection('accounts').add(accountData);
+                } else {
+                    // حفظ في العمليات المعلقة
+                    offlineManager.addPendingOperation({
+                        type: 'addAccount',
+                        data: {
+                            ...accountData,
+                            createdAt: new Date()
+                        }
+                    });
+
+                    // إضافة للبيانات المحلية
+                    const newAccount = {
+                        id: 'temp_' + Date.now(),
+                        ...accountData,
+                        createdAt: new Date()
+                    };
+                    accounts.push(newAccount);
+                    offlineManager.saveToLocal({ accounts });
+                    renderAccounts();
+                }
+
+                showToast(`✅ تم إضافة حساب ${name} بنجاح`);
+                closeAddAccountModal();
+
+                if (isOnline) {
+                    loadAccounts();
+                    calculateStats();
+                }
+            } catch (error) {
+                console.error('Error adding account:', error);
+                showToast('❌ خطأ في إضافة الحساب', 'error');
+            }
+            showLoading(false);
+        });
+
+        document.getElementById('transactionForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const fromTo = document.getElementById('fromToInput').value;
+            const amount = parseFloat(document.getElementById('amountInput').value);
+
+            showLoading(true);
+            try {
+                const account = accounts.find(acc => acc.id === currentAccountId);
+                let newBalance;
+
+                if (currentTransactionType === 'receive') {
+                    newBalance = account.balance + amount;
+                } else {
+                    newBalance = account.balance - amount;
+                }
+
+                const transactionData = {
+                    type: currentTransactionType,
+                    fromTo: fromTo,
+                    amount: amount,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                if (isOnline) {
+                    // إضافة المعاملة
+                    await db.collection('accounts').doc(currentAccountId).collection('transactions').add(transactionData);
+
+                    // تحديث الرصيد
+                    await db.collection('accounts').doc(currentAccountId).update({
+                        balance: newBalance
+                    });
+                } else {
+                    // حفظ في العمليات المعلقة
+                    offlineManager.addPendingOperation({
+                        type: 'addTransaction',
+                        accountId: currentAccountId,
+                        data: {
+                            ...transactionData,
+                            timestamp: new Date()
+                        },
+                        newBalance: newBalance
+                    });
+
+                    // تحديث البيانات المحلية
+                    account.balance = newBalance;
+                    offlineManager.saveToLocal({ accounts });
+                    renderAccounts();
+                }
+
+                // إظهار رسالة النجاح
+                const actionText = currentTransactionType === 'receive' ? 'استلام' : 'تحويل';
+                const preposition = currentTransactionType === 'receive' ? 'من' : 'إلى';
+                showToast(`✅ تم ${actionText} ${amount.toFixed(2)} جنيه ${preposition} ${fromTo} - ${account.name}`);
+
+                closeTransactionModal();
+
+                if (isOnline) {
+                    loadAccounts();
+                    calculateStats();
+
+                    if (document.getElementById('detailsPage').classList.contains('active')) {
+                        loadAccountDetails(currentAccountId);
+                    }
+                }
+            } catch (error) {
+                console.error('Error adding transaction:', error);
+                showToast('❌ خطأ في إضافة المعاملة', 'error');
+            }
+            showLoading(false);
+        });
+
+        // Page Navigation
+        function openAccountDetails(accountId) {
+            currentAccountId = accountId;
+            pageHistory.push('details');
+            showPage('detailsPage');
+            loadAccountDetails(accountId);
+        }
+
+        async function loadAccountDetails(accountId) {
+            showLoading(true);
+            try {
+                const account = accounts.find(acc => acc.id === accountId);
+                document.getElementById('accountName').textContent = `تفاصيل ${account.name}`;
+                document.getElementById('currentBalance').textContent = `${account.balance.toFixed(2)} جنيه`;
+
+                if (!isOnline) {
+                    // في وضع عدم الاتصال، عرض البيانات الأساسية فقط
+                    document.getElementById('accountMonthlyReceived').textContent = '0 جنيه';
+                    document.getElementById('accountMonthlySent').textContent = '0 جنيه';
+                    document.getElementById('transactionsList').innerHTML = '<div style="text-align: center; padding: 20px; color: #95a5a6;">📱 المعاملات متاحة عند الاتصال بالإنترنت</div>';
+                    showLoading(false);
+                    return;
+                }
+
+                const transactionsSnapshot = await db.collection('accounts').doc(accountId).collection('transactions')
+                    .orderBy('timestamp', 'desc').get();
+
+                let monthlyReceived = 0;
+                let monthlySent = 0;
+                const now = new Date();
+                const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+                const transactionsList = document.getElementById('transactionsList');
+                transactionsList.innerHTML = '';
+
+                transactionsSnapshot.forEach(doc => {
+                    const transaction = doc.data();
+                    const transactionDate = transaction.timestamp.toDate();
+
+                    if (transactionDate >= startOfMonth) {
+                        if (transaction.type === 'receive') {
+                            monthlyReceived += transaction.amount;
+                        } else {
+                            monthlySent += transaction.amount;
+                        }
+                    }
+
+                    const row = document.createElement('div');
+                    row.className = 'table-row';
+                    row.innerHTML = `
+                                    <div class="transaction-type ${transaction.type}">
+                                        ${transaction.type === 'receive' ? '📥 استلام' : '📤 تحويل'}
+                                    </div>
+                                    <div>${transaction.fromTo}</div>
+                                    <div class="amount">${transaction.amount.toFixed(2)} جنيه</div>
+                                    <div class="date">${formatDate(transactionDate)}</div>
+                                `;
+                    transactionsList.appendChild(row);
+                });
+
+                document.getElementById('accountMonthlyReceived').textContent = `${monthlyReceived.toFixed(2)} جنيه`;
+                document.getElementById('accountMonthlySent').textContent = `${monthlySent.toFixed(2)} جنيه`;
+
+            } catch (error) {
+                console.error('Error loading account details:', error);
+                alert('خطأ في تحميل التفاصيل');
+            }
+            showLoading(false);
+        }
+
+        // Format Date to Gregorian
+        function formatDate(date) {
+            const options = {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            };
+            return date.toLocaleDateString('ar-EG', options);
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // دوال عرض المعاملات
+        function showAllTransactions() {
+            pageHistory.push('allTransactions');
+            showPage('allTransactionsPage');
+            loadAllTransactions();
+        }
+
+        async function loadAllTransactions() {
+            showLoading(true);
+            try {
+                if (!isOnline) {
+                    document.getElementById('allTransactionsList').innerHTML = '<div style="text-align: center; padding: 20px; color: #95a5a6;">📱 المعاملات متاحة عند الاتصال بالإنترنت</div>';
+                    document.getElementById('allTotalReceived').textContent = '0 جنيه';
+                    document.getElementById('allTotalSent').textContent = '0 جنيه';
+                    document.getElementById('allNetBalance').textContent = '0 جنيه';
+                    showLoading(false);
+                    return;
+                }
+
+                let totalReceived = 0, totalSent = 0;
+                const transactionsList = document.getElementById('allTransactionsList');
+                transactionsList.innerHTML = '';
+                allTransactions = [];
+
+                for (const account of accounts) {
+                    const transactionsSnapshot = await db.collection('accounts').doc(account.id).collection('transactions')
+                        .orderBy('timestamp', 'desc').get();
+
+                    transactionsSnapshot.forEach(doc => {
+                        const transaction = doc.data();
+                        const transactionDate = transaction.timestamp.toDate();
+
+                        allTransactions.push({
+                            accountName: account.name,
+                            ...transaction,
+                            date: transactionDate
+                        });
+
+                        if (transaction.type === 'receive') {
+                            totalReceived += transaction.amount;
+                        } else {
+                            totalSent += transaction.amount;
+                        }
+
+                        const row = document.createElement('div');
+                        row.className = 'table-row';
+                        row.innerHTML = `
+                                        <div>${account.name}</div>
+                                        <div class="transaction-type ${transaction.type}">
+                                            ${transaction.type === 'receive' ? '📥 استلام' : '📤 تحويل'}
+                                        </div>
+                                        <div>${transaction.fromTo}</div>
+                                        <div class="amount">${transaction.amount.toFixed(2)} جنيه</div>
+                                        <div class="date">${formatDate(transactionDate)}</div>
+                                    `;
+                        transactionsList.appendChild(row);
+                    });
+                }
+
+                document.getElementById('allTotalReceived').textContent = `${totalReceived.toFixed(2)} جنيه`;
+                document.getElementById('allTotalSent').textContent = `${totalSent.toFixed(2)} جنيه`;
+                document.getElementById('allNetBalance').textContent = `${(totalReceived - totalSent).toFixed(2)} جنيه`;
+
+            } catch (error) {
+                console.error('Error loading all transactions:', error);
+                alert('خطأ في تحميل المعاملات');
+            }
+            showLoading(false);
+        }
+
+        function showMonthlyTransactions() {
+            showTransactionsView('monthly', 'المعاملات الشهرية');
+        }
+
+        function showDailyTransactions() {
+            showTransactionsView('daily', 'المعاملات اليومية');
+        }
+
+        function showWeeklyTransactions() {
+            showTransactionsView('weekly', 'المعاملات الأسبوعية');
+        }
+
+        async function showTransactionsView(period, title) {
+            pageHistory.push('transactionsView');
+            showPage('transactionsViewPage');
+            document.getElementById('transactionsViewTitle').textContent = title;
+
+            const now = new Date();
+            let startDate;
+
+            switch (period) {
+                case 'monthly':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                    break;
+                case 'daily':
+                    startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                    break;
+                case 'weekly':
+                    startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                    break;
+            }
+
+            await loadTransactionsForPeriod(startDate);
+        }
+
+        async function loadTransactionsForPeriod(startDate) {
+            showLoading(true);
+            try {
+                if (!isOnline) {
+                    document.getElementById('transactionsViewList').innerHTML = '<div style="text-align: center; padding: 20px; color: #95a5a6;">📱 المعاملات متاحة عند الاتصال بالإنترنت</div>';
+                    document.getElementById('viewTotalReceived').textContent = '0 جنيه';
+                    document.getElementById('viewTotalSent').textContent = '0 جنيه';
+                    showLoading(false);
+                    return;
+                }
+
+                let totalReceived = 0, totalSent = 0;
+                const transactionsList = document.getElementById('transactionsViewList');
+                transactionsList.innerHTML = '';
+
+                for (const account of accounts) {
+                    const transactionsSnapshot = await db.collection('accounts').doc(account.id).collection('transactions')
+                        .where('timestamp', '>=', startDate)
+                        .orderBy('timestamp', 'desc').get();
+
+                    transactionsSnapshot.forEach(doc => {
+                        const transaction = doc.data();
+                        const transactionDate = transaction.timestamp.toDate();
+
+                        if (transaction.type === 'receive') {
+                            totalReceived += transaction.amount;
+                        } else {
+                            totalSent += transaction.amount;
+                        }
+
+                        const row = document.createElement('div');
+                        row.className = 'table-row';
+                        row.innerHTML = `
+                                        <div>${account.name}</div>
+                                        <div class="transaction-type ${transaction.type}">
+                                            ${transaction.type === 'receive' ? '📥 استلام' : '📤 تحويل'}
+                                        </div>
+                                        <div class="amount">${transaction.amount.toFixed(2)} جنيه</div>
+                                        <div class="date">${formatDate(transactionDate)}</div>
+                                    `;
+                        transactionsList.appendChild(row);
+                    });
+                }
+
+                document.getElementById('viewTotalReceived').textContent = `${totalReceived.toFixed(2)} جنيه`;
+                document.getElementById('viewTotalSent').textContent = `${totalSent.toFixed(2)} جنيه`;
+
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+                alert('خطأ في تحميل المعاملات');
+            }
+            showLoading(false);
+        }
+
+        // PDF Download Function
+        function downloadPDF() {
+            try {
+                if (!window.jsPDF) {
+                    showToast('❌ مكتبة PDF غير متاحة', 'error');
+                    return;
+                }
+
+                const { jsPDF } = window.jsPDF;
+                const doc = new jsPDF();
+
+                // Add Arabic font support
+                doc.setFont("helvetica");
+                doc.setFontSize(16);
+                doc.text('تقرير جميع المعاملات - كاش مؤسسة الحرمين', 105, 20, { align: 'center' });
+
+                // Prepare table data
+                const tableData = allTransactions.map(transaction => [
+                    transaction.accountName,
+                    transaction.type === 'receive' ? 'استلام' : 'تحويل',
+                    transaction.fromTo,
+                    `${transaction.amount.toFixed(2)} جنيه`,
+                    formatDate(transaction.date)
+                ]);
+
+                // Add table
+                if (doc.autoTable) {
+                    doc.autoTable({
+                        head: [['الحساب', 'النوع', 'من/إلى', 'المبلغ', 'التاريخ']],
+                        body: tableData,
+                        startY: 30,
+                        styles: {
+                            fontSize: 10,
+                            cellPadding: 3,
+                        },
+                        headStyles: {
+                            fillColor: [44, 62, 80],
+                            textColor: 255,
+                            fontStyle: 'bold'
+                        }
+                    });
+                } else {
+                    showToast('❌ مكتبة الجداول غير متاحة', 'error');
+                    return;
+                }
+
+                // Save PDF
+                doc.save('تقرير-المعاملات.pdf');
+                showToast('✅ تم تحميل ملف PDF بنجاح');
+
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                showToast('❌ حدث خطأ أثناء إنشاء ملف PDF', 'error');
+            }
+        }
+
+        // تحديث دالة renderAccounts لإظهار الرقم
+        function renderAccounts() {
+            const accountsList = document.getElementById('accountsList');
+            accountsList.innerHTML = '';
+
+            accounts.forEach(account => {
+                const accountCard = document.createElement('div');
+                accountCard.className = 'account-card';
+                accountCard.innerHTML = `
+                                <div class="account-info">
+                                    <h3>${account.name}</h3>
+                                    <div class="account-number">📱 ${account.number}</div>
+                                    <div class="balance">💰 ${account.balance.toFixed(2)} جنيه</div>
+                                </div>
+                                <div class="account-actions">
+                                    <button class="action-btn receive" onclick="openTransactionModal('${account.id}', 'receive')">📥 استلام</button>
+                                    <button class="action-btn send" onclick="openTransactionModal('${account.id}', 'send')">📤 تحويل</button>
+                                    <button class="action-btn details" onclick="openAccountDetails('${account.id}')">📑 التفاصيل</button>
+                                </div>
+                            `;
+                accountsList.appendChild(accountCard);
+            });
+        }
+
+        // تحديث معالجة زر الرجوع
+        function goBack() {
+            if (pageHistory.length > 1) {
+                pageHistory.pop();
+                const previousPage = pageHistory[pageHistory.length - 1];
+
+                switch (previousPage) {
+                    case 'home':
+                        showPage('homePage');
+                        break;
+                    case 'details':
+                        showPage('detailsPage');
+                        break;
+                    case 'transactionsView':
+                        showPage('transactionsViewPage');
+                        break;
+                    case 'allTransactions':
+                        showPage('allTransactionsPage');
+                        break;
+                    default:
+                        showPage('homePage');
+                }
+            }
+        }
+
+        // معالجة زر الرجوع في الهاتف
+        document.addEventListener('DOMContentLoaded', function () {
+            // منع السلوك الافتراضي لزر الرجوع
+            history.pushState(null, null, location.href);
+            window.addEventListener('popstate', function (event) {
+                if (pageHistory.length > 1) {
+                    event.preventDefault();
+                    goBack();
+                    history.pushState(null, null, location.href);
+                } else {
+                    // السماح بالخروج من التطبيق فقط من الصفحة الرئيسية
+                    if (confirm('هل تريد الخروج من التطبيق؟')) {
+                        window.close();
+                    } else {
+                        history.pushState(null, null, location.href);
+                    }
+                }
+            });
+        });
+
+        function handleBackButton() {
+            if (pageHistory.length > 1) {
+                goBack();
+            } else {
+                // Exit app
+                if (confirm('هل تريد الخروج من التطبيق؟')) {
+                    window.close();
+                }
+            }
+        }
+
+        // Toast Notification Function
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+
+            toastMessage.textContent = message;
+
+            // تغيير لون التوست حسب النوع
+            if (type === 'success') {
+                toast.style.background = 'linear-gradient(135deg, #27ae60 0%, #2ecc71 100%)';
+            } else if (type === 'error') {
+                toast.style.background = 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)';
+            } else if (type === 'warning') {
+                toast.style.background = 'linear-gradient(135deg, #f39c12 0%, #e67e22 100%)';
+            } else if (type === 'info') {
+                toast.style.background = 'linear-gradient(135deg, #3498db 0%, #2980b9 100%)';
+            }
+
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingSpinner').style.display = show ? 'flex' : 'none';
+        }
+
+        // Real-time updates - فقط عند الاتصال
+        if (isOnline) {
+            db.collection('accounts').onSnapshot((snapshot) => {
+                loadAccounts();
+                calculateStats();
+            });
+        }
+
+        // Register Service Worker - فقط للـ HTTP/HTTPS
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('sw.js')
+                    .then(function (registration) {
+                        console.log('ServiceWorker registration successful');
+                    })
+                    .catch(function (err) {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

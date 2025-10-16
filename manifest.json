@@ -1,0 +1,25 @@
+{
+    "name": "كاش مؤسسة الحرمين",
+    "short_name": "كاش الحرمين",
+    "description": "تطبيق لإدارة المعاملات المالية لمؤسسة الحرمين",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#27ae60",
+    "orientation": "portrait",
+    "scope": "./",
+    "lang": "ar",
+    "dir": "rtl",
+    "icons": [
+        {
+            "src": "l.jpg",
+            "sizes": "192x192",
+            "type": "image/jpeg"
+        },
+        {
+            "src": "l.jpg",
+            "sizes": "512x512",
+            "type": "image/jpeg"
+        }
+    ]
+}
